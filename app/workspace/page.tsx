@@ -1,13 +1,20 @@
 "use client"
 
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+
 import {
   Bell,
   FileText,
+  Home,
   LayoutDashboard,
+  LogOut,
   ShieldCheck,
   Sparkles,
   Wallet,
 } from "lucide-react"
+
+import { supabase } from "@/lib/supabase"
 
 const modules = [
   {
@@ -33,6 +40,14 @@ const modules = [
 ]
 
 export default function WorkspacePage() {
+  const router = useRouter()
+
+  async function handleLogout() {
+    await supabase.auth.signOut()
+
+    router.push("/")
+  }
+
   return (
     <main className="flex h-screen overflow-hidden bg-[#050816] text-white">
       {/* SIDEBAR */}
@@ -101,9 +116,29 @@ export default function WorkspacePage() {
             </h2>
           </div>
 
-          <button className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#C9A66B]/30 hover:bg-white/[0.05]">
-            <Bell className="h-5 w-5 text-slate-300" />
-          </button>
+          {/* ACTIONS */}
+          <div className="flex items-center gap-3">
+            {/* HOME */}
+            <Link
+              href="/"
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#C9A66B]/30 hover:bg-white/[0.05]"
+            >
+              <Home className="h-5 w-5 text-slate-300" />
+            </Link>
+
+            {/* NOTIFICATIONS */}
+            <button className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#C9A66B]/30 hover:bg-white/[0.05]">
+              <Bell className="h-5 w-5 text-slate-300" />
+            </button>
+
+            {/* LOGOUT */}
+            <button
+              onClick={handleLogout}
+              className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 transition-all hover:bg-red-500/20"
+            >
+              <LogOut className="h-5 w-5 text-red-300" />
+            </button>
+          </div>
         </header>
 
         {/* CONTENT */}
