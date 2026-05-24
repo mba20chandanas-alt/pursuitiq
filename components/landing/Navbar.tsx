@@ -123,8 +123,17 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* CTA */}
+        {/* ACTIONS */}
         <div className="flex items-center gap-3">
+          {/* WORKSPACE */}
+          <Link
+            href="/workspace"
+            className="rounded-xl border border-[#C9A66B]/20 bg-[#C9A66B]/10 px-5 py-2 text-sm text-[#E7C58F] transition-all hover:bg-[#C9A66B]/20"
+          >
+            Workspace
+          </Link>
+
+          {/* LOGIN */}
           <Link
             href="/login"
             className="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-2 text-sm text-white transition-all hover:border-white/20 hover:bg-white/[0.06]"
@@ -132,6 +141,7 @@ export default function Navbar() {
             Login
           </Link>
 
+          {/* SIGNUP */}
           <Link
             href="/signup"
             className="rounded-xl bg-[#C9A66B] px-5 py-2 text-sm font-medium text-black transition-all hover:scale-[1.03]"

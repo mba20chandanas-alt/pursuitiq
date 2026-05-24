@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 import {
   Bell,
@@ -11,6 +12,7 @@ import {
   LogOut,
   ShieldCheck,
   Sparkles,
+  Upload,
   Wallet,
 } from "lucide-react"
 
@@ -42,10 +44,51 @@ const modules = [
 export default function WorkspacePage() {
   const router = useRouter()
 
+  const [selectedFile, setSelectedFile] =
+    useState<File | null>(null)
+
+  const [processing, setProcessing] =
+    useState(false)
+
+  const [workflowStatus, setWorkflowStatus] =
+    useState([
+      "Awaiting RFP upload",
+    ])
+
   async function handleLogout() {
     await supabase.auth.signOut()
 
-    router.push("/")
+    router.replace("/login")
+  }
+
+  async function handleUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file =
+      e.target.files?.[0]
+
+    if (!file) return
+
+    setSelectedFile(file)
+
+    setProcessing(true)
+
+    setWorkflowStatus([
+      "RFP uploaded successfully",
+      "Initializing AI orchestration...",
+    ])
+
+    setTimeout(() => {
+      setWorkflowStatus([
+        "RFP uploaded successfully",
+        "Requirements extracted",
+        "Bid strategy initiated",
+        "Governance workflow prepared",
+        "Proposal engine initialized",
+      ])
+
+      setProcessing(false)
+    }, 3000)
   }
 
   return (
@@ -126,8 +169,15 @@ export default function WorkspacePage() {
               <Home className="h-5 w-5 text-slate-300" />
             </Link>
 
-            {/* NOTIFICATIONS */}
-            <button className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#C9A66B]/30 hover:bg-white/[0.05]">
+            {/* BELL */}
+            <button
+              onClick={() =>
+                alert(
+                  "Notifications coming soon"
+                )
+              }
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#C9A66B]/30 hover:bg-white/[0.05]"
+            >
               <Bell className="h-5 w-5 text-slate-300" />
             </button>
 
@@ -155,15 +205,37 @@ export default function WorkspacePage() {
                 Governed AI orchestration across enterprise bid execution.
               </h3>
 
-              <div className="mt-10 flex flex-wrap gap-5">
-                <button className="rounded-2xl bg-[#C9A66B] px-8 py-4 font-medium text-black transition-all hover:scale-[1.02]">
-                  Upload RFP
-                </button>
+              {/* UPLOAD AREA */}
+              <label className="mt-10 flex cursor-pointer flex-col items-center justify-center rounded-[32px] border border-dashed border-[#C9A66B]/30 bg-black/20 p-14 text-center transition-all hover:border-[#C9A66B]/60 hover:bg-white/[0.03]">
+                <Upload className="h-12 w-12 text-[#C9A66B]" />
 
-                <button className="rounded-2xl border border-white/10 bg-white/[0.03] px-8 py-4 transition-all hover:border-white/20 hover:bg-white/[0.05]">
-                  Start Workflow
-                </button>
-              </div>
+                <h4 className="mt-6 text-2xl font-semibold">
+                  Upload RFP
+                </h4>
+
+                <p className="mt-3 max-w-md text-slate-400">
+                  Upload enterprise RFP documents to initiate AI orchestration workflows.
+                </p>
+
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={handleUpload}
+                />
+              </label>
+
+              {/* FILE */}
+              {selectedFile && (
+                <div className="mt-8 rounded-2xl border border-white/10 bg-black/20 p-5">
+                  <p className="text-sm text-slate-500">
+                    Uploaded File
+                  </p>
+
+                  <p className="mt-2 text-lg text-white">
+                    {selectedFile.name}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* FLOW */}
@@ -205,30 +277,35 @@ export default function WorkspacePage() {
 
           {/* RIGHT */}
           <div className="space-y-6">
-            {/* INSIGHTS */}
+            {/* AI STATUS */}
             <div className="rounded-[32px] border border-white/10 bg-white/[0.03] p-8">
               <p className="text-sm uppercase tracking-[0.3em] text-[#C9A66B]">
-                AI Insights
+                Workflow Status
               </p>
 
               <div className="mt-8 space-y-5">
-                {[
-                  "RFP uploaded successfully",
-                  "AI workflow initialized",
-                  "Governance pending",
-                  "Proposal engine ready",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-2xl border border-white/10 bg-black/20 p-5 text-slate-300"
-                  >
-                    {item}
-                  </div>
-                ))}
+                {workflowStatus.map(
+                  (item) => (
+                    <div
+                      key={item}
+                      className="rounded-2xl border border-white/10 bg-black/20 p-5 text-slate-300"
+                    >
+                      {item}
+                    </div>
+                  )
+                )}
               </div>
+
+              {processing && (
+                <div className="mt-6 flex items-center gap-3 text-sm text-[#C9A66B]">
+                  <div className="h-3 w-3 animate-pulse rounded-full bg-[#C9A66B]" />
+
+                  AI processing in progress...
+                </div>
+              )}
             </div>
 
-            {/* STATUS */}
+            {/* SYSTEM */}
             <div className="rounded-[32px] border border-white/10 bg-white/[0.03] p-8">
               <p className="text-sm uppercase tracking-[0.3em] text-[#C9A66B]">
                 System Status
